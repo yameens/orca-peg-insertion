@@ -1,0 +1,96 @@
+{
+  "flow_v1": {
+    "best_step": 30000,
+    "train_metrics_at_best": {
+      "val_act_mse": 0.01794383116066456,
+      "val_arm_err_mm_s": 6.13339900970459,
+      "val_phase_acc": 0.7512195110321045,
+      "val_insert_recall": 0.0,
+      "val_insert_precision": 0.0,
+      "val_tti_mae_s": 1.8188546895980835
+    },
+    "arm_mae_per_axis": {
+      "vx": 11.699999809265137,
+      "vy": 9.279999732971191,
+      "vz": 9.069999694824219,
+      "wx": 2.430000066757202,
+      "wy": 3.0299999713897705,
+      "wz": 1.6100000143051147
+    },
+    "arm_units": "mm/s (vx,vy,vz), deg/s (wx,wy,wz)",
+    "hand_mae_deg_approx": 2.31,
+    "translation_direction_cosine_when_moving": 0.462,
+    "frac_moving_steps": 0.613,
+    "predicted_speed_when_operator_still_mm_s": 12.04,
+    "sampling_steps_sweep": {
+      "1": {
+        "act_mse": 0.0278,
+        "latency_ms_b1": 6.5
+      },
+      "2": {
+        "act_mse": 0.0172,
+        "latency_ms_b1": 7.8
+      },
+      "4": {
+        "act_mse": 0.0171,
+        "latency_ms_b1": 13.9
+      },
+      "10": {
+        "act_mse": 0.0168,
+        "latency_ms_b1": 32.1
+      },
+      "20": {
+        "act_mse": 0.0168,
+        "latency_ms_b1": 62.1
+      }
+    },
+    "sample_std_norm": 0.0094
+  },
+  "ddpm_v1": {
+    "best_step": 48000,
+    "train_metrics_at_best": {
+      "val_act_mse": 0.015206785872578621,
+      "val_arm_err_mm_s": 5.952678680419922,
+      "val_phase_acc": 0.7390244007110596,
+      "val_insert_recall": 0.0,
+      "val_insert_precision": 0.0,
+      "val_tti_mae_s": 2.0612754821777344
+    },
+    "arm_mae_per_axis": {
+      "vx": 11.029999732971191,
+      "vy": 9.510000228881836,
+      "vz": 8.979999542236328,
+      "wx": 2.640000104904175,
+      "wy": 2.8299999237060547,
+      "wz": 1.409999966621399
+    },
+    "arm_units": "mm/s (vx,vy,vz), deg/s (wx,wy,wz)",
+    "hand_mae_deg_approx": 2.06,
+    "translation_direction_cosine_when_moving": 0.442,
+    "frac_moving_steps": 0.613,
+    "predicted_speed_when_operator_still_mm_s": 11.72,
+    "sampling_steps_sweep": {
+      "1": {
+        "act_mse": 0.7554,
+        "latency_ms_b1": 3.9
+      },
+      "2": {
+        "act_mse": 0.0223,
+        "latency_ms_b1": 6.6
+      },
+      "4": {
+        "act_mse": 0.0149,
+        "latency_ms_b1": 12.1
+      },
+      "10": {
+        "act_mse": 0.0154,
+        "latency_ms_b1": 28.3
+      },
+      "20": {
+        "act_mse": 0.0158,
+        "latency_ms_b1": 55.2
+      }
+    },
+    "sample_std_norm": 0.0116
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "tactile": {
+    "frame_precision": 0.129,
+    "frame_recall": 0.059,
+    "frame_f1": 0.081,
+    "event_hit": 1,
+    "event_early": 5,
+    "event_late": 0,
+    "event_miss": 29,
+    "episodes_with_false_alarms": 5,
+    "n_episodes": 35
+  },
+  "proprio": {
+    "frame_precision": 0.176,
+    "frame_recall": 0.182,
+    "frame_f1": 0.179,
+    "event_hit": 3,
+    "event_early": 10,
+    "event_late": 0,
+    "event_miss": 22,
+    "episodes_with_false_alarms": 10,
+    "n_episodes": 35
+  },
+  "both": {
+    "frame_precision": 0.139,
+    "frame_recall": 0.179,
+    "frame_f1": 0.156,
+    "event_hit": 1,
+    "event_early": 11,
+    "event_late": 1,
+    "event_miss": 22,
+    "episodes_with_false_alarms": 11,
+    "n_episodes": 35
+  }
+}
