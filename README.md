@@ -1,5 +1,8 @@
 # failure_correction_ws
 
+> **Results review (models v1):** https://github.com/yameens/orca-peg-insertion-results · **Videos:** release `videos-v1` · **Checkpoints:** release `models-v1`
+
+
 Peg-in-hole **failure-correction test** on the xArm7 + left ORCA Hand Touch (+ ZED 2i).
 Standalone workspace: it **imports** existing code (`orca_core`, xArm SDK, pyzed from `~/handcontrol-venv`)
 and **copies** the hand config/calibration. Nothing in `~/Handcontrol` is modified.
