@@ -15,3 +15,4 @@ data/grip_calibration/
 data/*.log
 policy/runs/**/*.pt
 policy/*.log
+data/videos_mp4/
