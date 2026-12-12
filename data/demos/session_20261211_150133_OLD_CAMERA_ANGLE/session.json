@@ -1,0 +1,16 @@
+{
+  "session": "session_20261211_150133",
+  "task": "teleop_demo",
+  "target_successes": 40,
+  "created": "2026-12-11T15:01:33",
+  "robot": "xArm7 (192.168.1.235) + left ORCA Hand Touch",
+  "arm_teleop": "SpaceMouse cartesian velocity",
+  "hand_teleop": "Rokoko glove -> orca_retargeting (legacy, correction ON)",
+  "camera": {
+    "model": "ZED 2i",
+    "serial": 30320822,
+    "resolution": "HD720",
+    "fps": 30
+  },
+  "reset_pose_file": "/home/julien/failure_correction_ws/config/demo_reset_pose.yaml"
+}

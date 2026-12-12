@@ -1,0 +1,141 @@
+# Failure-correction insertion test: station + task config.
+# Everything the scripts need lives here. Nothing in ~/Handcontrol is modified.
+
+xarm:
+  ip: 192.168.1.235
+
+hand:
+  # Copy of ~/Handcontrol/hand_control/src/hands/models/orcahand_v2_left (left ORCA Hand Touch),
+  # with ports switched to stable /dev/serial/by-id paths. Calibration copied alongside (Sep 15 2026).
+  config: config/orca_left/config.yaml
+  tactile_port: /dev/serial/by-id/usb-PaxiniAdapte3_Paxini__Adapter_DEC667754511-if00
+  tactile_baud: 921600
+  finger_to_sensor_id: {thumb: 1, index: 4, middle: 2, ring: 0, pinky: 3}
+  curl_others: true         # fingers NOT in grip.fingers (now: pinky) go to their GRASP (curled) position BEFORE
+                            # descending and stay curled when letting go; only the grip fingers open/close
+  lock_wrist: false         # false: wrist is TAUGHT twice (ABOVE = approach, GRASP = grip). true: legacy, one wrist
+  pose_steps: 100           # interpolation steps (x 0.02 s) when moving between hand poses: 2 s, slow + gentle
+
+grip:                       # closed-loop grip force (fc/grip.py). Taught PINCH = pre-shape only.
+  fingers: [thumb, index, middle, ring]   # fingers that CLOSE with the grip; all their pads are used to FEEL contact
+  control_fingers: [thumb, index, middle, ring]   # squeeze force = sum of these pads
+  thumb_side: [thumb]                      # pinch check: thumb side >= min_each_N ...
+  opposing: [index, middle, ring]          # ... and these TOGETHER >= min_each_N (user 2026-12-08: index is only
+                                           # support; whichever of index/middle/ring touches is the other side)
+  joints: {thumb_cmc: 1, index_mcp: 1, index_pip: 1, middle_mcp: 1, middle_pip: 1, ring_mcp: 1, ring_pip: 1}
+  target_N: 3.5             # N summed over control_fingers
+  min_N: 1.0                # after closing, the summed F must be >= this ...
+  min_each_N: 0.3           # ... and thumb side >= this, opposing side (index+middle+ring together) >= this
+  lift_drop_frac: 0.4       # FAIL the pick if the grip force drops by more than this during the lift check (slip)
+  lift_check_mm: 5          # lift this far in HOLD and compare fingertip force vectors:
+  weight_check_N: 0.25      #   change >= this -> the weight is really hanging in the fingers (100 g ~ 1 N)
+  max_attempts: 3           # grasp strategies tried (put down, open, re-grasp) before no_grip
+  carry_min_N: 0.6          # after each carrying move: F below this -> dropped
+  profile_check:            # compare each pick with the taught grip_profile (scripts/calibrate_grip.py)
+    k_std: 3.0              #   closure must be within k_std x std of the taught mean ...
+    closure_min_tol_deg: 4  #   ... but never tighter than this
+    lift_frac: 0.5          #   weight pull on lift must be >= this fraction of the taught pull
+  deadband_N: 0.15
+  close_step_deg: 0.5       # closure increment while closing
+  u_max_deg: 30             # never close more than this past the pre-shape
+  gather_contact_N: 0.4     # GATHER: a finger keeps closing on its own until its pad feels this much
+  close_timeout_s: 8
+  preshape_steps: 40
+  ki_deg_per_N: 0.3         # regulate: deg of closure per N of force error per tick (0.6 oscillated 0-5.7 N carrying)
+  max_du_deg: 0.4           # regulate: max closure change per tick
+  rate_hz: 30
+  current_mA: 650           # current limit for the grip motors only (others keep config max_current 350)
+  thumb_current_mA: 500     # thumb's other joints (abd / mcp / dip): stiffer so the thumb REACHES its taught pose
+  thumb_joints: [thumb_abd, thumb_mcp, thumb_dip]   # (2026-12-08: thumb ~8-9 deg short -> weak pinch, closure maxed)
+  max_temp_C: 60            # abort above this motor temperature
+  consistency_band_N: 0.5   # "consistent" = % of regulate samples within target +/- this
+  closure_range_deg: [5, 27]  # closure u needed to reach target. grip_test 2026-12-08: 13.5 deg (14.8 regulating).
+                            # above -> closed on air (weight missing/slipped); below -> weight in the wrong spot
+
+camera:
+  zed_serial: 30320822
+
+vision:                     # camera ground truth (run_trials --zed; setup: scripts/vision_setup.py)
+  release_check: true       # after an insertion: open, lift away, camera checks hole 1, then re-grasp for the reset
+
+task:                       # user-measured, 2026-12-08
+  block:  {width_mm: 151.65, length_mm: 39.82, height_mm: 35.96, n_holes: 5, hole_diameter_mm: 25.40}
+  peg:    {diameter_mm: 25.08, knob_mm: 6.79, mass_g: 100}     # 0.9875 in body, 0.2675 in knob
+  grasp: body near the top (knob too thin, slips). Fingers can't enter the hole, so INSERTED = deepest pose
+         with the fingers still 2-3 mm above the block top
+  marker_to_first_hole_center_mm: 46.40                         # 1.827 in, white marker top-left corner -> hole 1 center
+  # diametral clearance = 0.32 mm (0.16 mm per side): very tight
+
+motion:
+  transit_speed: 25         # mm/s, free-space moves (was 40: felt fast)
+  approach_speed: 10        # mm/s, near the block
+  insert_speed: 4           # mm/s, guarded descent steps
+  insert_step_mm: 0.5       # guarded descent increment (0.25 inside the contact window)
+  mvacc: 500
+  joint_speed: 12           # deg/s, joint-space moves (HOME)
+  joint_acc: 200
+  home_joint_tol_deg: 0.2   # trial start: arm joints must be within this of HOME
+  home_hand_tol_deg: 12.0    # ...and finger joints within this of the HOME hand (tendon hand: 5 deg seen 2026-12-08)
+  pose_warn_mm: 0.5         # warn if a reached waypoint is further than this from its target
+  approach_height_mm: 45    # above_hole / pre-grasp / lift = taught pose + this in z (block is 36 mm tall)
+  floor_margin_mm: 2.0      # never command z below inserted_z - this (tight fit: may push up to 2 mm past END)
+
+detection:                  # Tune with `run_trials.py --probe` (prints live deltas, no recovery).
+  tactile_delta_N: 1.0      # jam if fingertip force RISES by this over the last rise_steps steps (sudden contact)
+  rise_steps: 4             # 4 x 0.5 mm = over the last 2 mm (slow grip creep, ~0.04 N/step, is ignored)
+  contact_window_mm: 30     # jam detection only within this height above the taught END (weight ~26 mm long:
+                            # it cannot touch the block higher up). 2026-12-08: false jam 38 mm up from creep 0.1->0.57 N
+  torque_delta_Nm: null     # DISABLED: xArm torque estimate jitters ~5 Nm (J4) at rest; 100 g peg ~ <1 Nm. Logged only.
+  abort_tactile_N: 5.0      # hard limit (absolute change; grip creep alone reaches ~2 N during a descent)
+  abort_torque_Nm: null
+  slip_closure_deg: 5.0     # SLIP: grip loop closed this much more during the descent (2026-12-08: weight rotated
+                            # out of the 2-finger pinch, closure 19 -> 30 deg, robot wrongly said "inserted")
+  finger_deflect_deg: 5.0   # TILT: fingers suddenly pushed off their command by this (weight rotating in the
+                            # pinch) -> stop, put it back, re-grip (no spiral with a crooked weight)
+  baseline_samples: 10
+  inserted_tol_mm: 1.0      # reached within this of taught inserted_z -> success
+  support_on: 0.6           # weight-load signal: fraction of the 100 g no longer hanging on the fingers.
+  support_off: 0.3          #   >= on: resting on something.  <= off (while searching): hanging again = over the hole
+  seat_tol_mm: 2.5          # resting within this of the taught END height = FULLY IN (seated)
+  surface_above_end_mm: 5.0 # ERROR CLASSIFICATION: weight bottom meets the block TOP this far above the END
+                            # (measured 4.25..6.0 over 4 runs, 2026-12-08)
+  surface_tol_mm: 1.5       # touch within +-this of the block-top height = on_block_surface (hole shifted sideways)
+  push_past_mm: 1.0         # tight fit: go at most this far past the taught END
+
+spiral:                     # recovery: slide in contact along an Archimedean spiral around the jam point
+  pitch_mm: 0.25            # spacing between search rings (mm); points 0.25 mm apart (clearance 0.16/side)
+  arc_step_mm: 0.25         # distance between consecutive search points
+  max_radius_mm: 6.0        # PECK search radius around the first contact (block may have been moved)
+  release_frac: 0.4         # tactile/torque delta falls below this x threshold -> peg edge dropped into hole
+  found_depth_mm: 2.0       # descend this far past contact without re-jamming = in the hole
+  backoff_mm: 0.2           # lift by this if a hard limit is hit while sliding
+  max_backoff_mm: 1.5       # total back-off above the contact height before giving up (failed_overload)
+  max_time_s: 600           # search time limit
+  peck_lift_mm: 0.75        # PECK search (2026-12-08: sliding in contact sheared the weight in the fingers):
+                            # lift this much, move sideways in the AIR, lower gently
+  peck_in_mm: 1.0           # get this far BELOW the contact height without touching = over the hole
+  peck_step_mm: 0.25        # vertical step while pecking
+  contact_support: 0.35     # light touch: this fraction of the 100 g no longer on the fingers
+  contact_finger_deg: 2.0   # ... or the fingers get pushed this much during a peck (weight shoved in the pinch)
+  contact_rise_N: 0.6       # ... or fingertip force rises this much over the last 2 mm
+  backoff_after_contact_mm: 0.5
+
+adjust:                     # fine corrections on top of the taught poses (mm, base frame). Prefer scripts/nudge.py,
+  grasp_dz_mm: 0.0          # which edits the waypoints directly; these are quick overrides for experiments.
+                            # 2026-12-08: user: fingers grip too low on the weight -> grasp 3 mm higher (same x/y)
+  inserted_dz_mm: 0.0       # same as grasp_dz: weight hangs 3 mm lower in the fingers -> keep the same insert depth
+  grip_target_N: 3.5        # overrides the taught squeeze (2.0 N); keep = grip.target_N
+
+trials:
+  use_learned_offset: true  # remember where the search found the hole (block moved) and go there next time
+  after_insert: drop        # drop = open + leave the weight in the hole (user 2026-12-08); return = carry it back
+  offsets_mm:               # injected XY errors (dx, dy) applied to above_hole
+    - [0.0, 0.0]
+    - [1.0, 0.0]
+    - [0.0, 1.0]
+    - [-1.0, 0.0]
+    - [0.0, -1.0]
+    - [2.0, 2.0]
+    - [-2.0, 1.5]
+    - [3.0, 0.0]
+  max_offset_mm: 3.0        # hard cap on any injected offset (must stay inside spiral.max_radius_mm)

@@ -1,0 +1,17 @@
+# build + caches
+ros_build/
+__pycache__/
+*.pyc
+# raw recordings, processed datasets, checkpoints (too large for git; shared separately, see DATA.md)
+data/demos/**/zed.svo2
+data/demos/**/*.npz
+data/demos/**/glove.jsonl.gz
+data/demos/**/frame_*.npz
+data/demos/**/calibration/
+data/processed/
+data/videos/
+data/trials/
+data/grip_calibration/
+data/*.log
+policy/runs/**/*.pt
+policy/*.log

@@ -1,0 +1,15 @@
+taught:
+  tries: 16
+  success: 14
+lower2:
+  tries: 1
+  success: 0
+firmer:
+  tries: 1
+  success: 0
+lower2_firmer:
+  tries: 1
+  success: 0
+higher2:
+  tries: 1
+  success: 0

@@ -1,0 +1,331 @@
+joint_mapping:
+  left_thumb_cmc: LeftDigit1Carpometacarpal_flexion
+  left_thumb_abd: LeftDigit1Carpometacarpal_ulnarDeviation
+  left_thumb_mcp: LeftDigit1Metacarpophalangeal_flexion
+  left_thumb_dip: LeftDigit1Interphalangeal_flexion
+  left_index_abd: LeftDigit2Metacarpophalangeal_ulnarDeviation
+  left_index_mcp: LeftDigit2Metacarpophalangeal_flexion
+  left_index_pip: LeftDigit2DistalInterphalangeal_flexion
+  left_middle_abd: LeftDigit3Metacarpophalangeal_ulnarDeviation
+  left_middle_mcp: LeftDigit3Metacarpophalangeal_flexion
+  left_middle_pip: LeftDigit3DistalInterphalangeal_flexion
+  left_ring_abd: LeftDigit4Metacarpophalangeal_ulnarDeviation
+  left_ring_mcp: LeftDigit4Metacarpophalangeal_flexion
+  left_ring_pip: LeftDigit4DistalInterphalangeal_flexion
+  left_pinky_abd: LeftDigit5Metacarpophalangeal_ulnarDeviation
+  left_pinky_mcp: LeftDigit5Metacarpophalangeal_flexion
+  left_pinky_pip: LeftDigit5DistalInterphalangeal_flexion
+joint_names:
+- left_wrist
+- left_thumb_cmc
+- left_thumb_abd
+- left_thumb_mcp
+- left_thumb_dip
+- left_index_abd
+- left_index_mcp
+- left_index_pip
+- left_middle_abd
+- left_middle_mcp
+- left_middle_pip
+- left_ring_abd
+- left_ring_mcp
+- left_ring_pip
+- left_pinky_abd
+- left_pinky_mcp
+- left_pinky_pip
+fk_joint_indices:
+  left_wrist_jointbody:
+  - left_wrist
+  left_palm:
+  - left_wrist
+  left_thumb_mcp_jointbody:
+  - left_wrist
+  - left_thumb_cmc
+  left_thumb_fingertip:
+  - left_wrist
+  - left_thumb_cmc
+  - left_thumb_abd
+  - left_thumb_mcp
+  - left_thumb_dip
+  left_index_pip_jointbody:
+  - left_wrist
+  - left_index_abd
+  - left_index_mcp
+  - left_index_pip
+  left_middle_pip_jointbody:
+  - left_wrist
+  - left_middle_abd
+  - left_middle_mcp
+  - left_middle_pip
+  left_ring_pip_jointbody:
+  - left_wrist
+  - left_ring_abd
+  - left_ring_mcp
+  - left_ring_pip
+  left_pinky_pip_jointbody:
+  - left_wrist
+  - left_pinky_abd
+  - left_pinky_mcp
+  - left_pinky_pip
+  left_index_fingertip:
+  - left_wrist
+  - left_index_abd
+  - left_index_mcp
+  - left_index_pip
+  left_middle_fingertip:
+  - left_wrist
+  - left_middle_abd
+  - left_middle_mcp
+  - left_middle_pip
+  left_ring_fingertip:
+  - left_wrist
+  - left_ring_abd
+  - left_ring_mcp
+  - left_ring_pip
+  left_pinky_fingertip:
+  - left_wrist
+  - left_pinky_abd
+  - left_pinky_mcp
+  - left_pinky_pip
+pybullet_to_orca:
+  2: left_wrist
+  3: left_palm
+  4: left_thumb_cmc
+  6: left_thumb_abd
+  8: left_thumb_mcp
+  10: left_thumb_dip
+  12: left_thumb_fingertip
+  13: left_index_abd
+  15: left_index_mcp
+  17: left_index_pip
+  20: left_middle_abd
+  22: left_middle_mcp
+  24: left_middle_pip
+  27: left_ring_abd
+  29: left_ring_mcp
+  31: left_ring_pip
+  34: left_pinky_abd
+  36: left_pinky_mcp
+  38: left_pinky_pip
+vectors:
+  vectors_wrist_left:
+    origin: left_wrist_jointbody
+    destinations:
+    - leftThumbTip
+    - leftIndexTip
+    - leftMiddleTip
+    - leftRingTip
+    - leftLittleTip
+  vectors_thumb_left:
+    origin: left_thumb_fingertip
+    destinations:
+    - leftIndexTip
+    - leftMiddleTip
+    - leftRingTip
+    - leftLittleTip
+  vectors_pip_pip:
+    origin:
+    - left_index_pip
+    - left_middle_pip
+    - left_ring_pip
+    - left_pinky_pip
+    destinations:
+    - left_middle_pip
+    - left_ring_pip
+    - left_pinky_pip
+  orientation_fingertip_left:
+    destinations:
+    - leftThumbTip
+    - leftIndexTip
+    - leftMiddleTip
+    - leftRingTip
+    - leftLittleTip
+visualization:
+  # Diagnostic RViz arrows for the optimization vectors (topic /hand_vectors).
+  # Does NOT affect retargeting. Per vector, two arrows from the same origin:
+  #   robot  (green) = the hand's actual FK vector (lies on the robot model)
+  #   target (red)   = the Rokoko goal from that origin
+  # When tracking is good the green and red tips coincide; the gap = the error
+  # the optimizer is minimizing. Red tips reflect rokoko_fingertip_offsets_m.
+  enabled: false
+  show_robot: true
+  show_target: true
+  robot_color: [0.1, 0.9, 0.3]   # green
+  target_color: [1.0, 0.3, 0.1]  # red
+  groups:
+    wrist: true    # palm -> each fingertip
+    pinch: true    # thumb tip -> each fingertip
+    spread: true   # adjacent finger PIP spread
+optimizer:
+  # Weights for the legacy optimization_control objective (all tunable here):
+  #   loss = wrist·Σ_f w_f·‖err_palm->tip‖²  +  pinch·Σ_f w_f·‖err_thumb->tip‖²
+  #          + spread·Σ ‖err_pip->pip‖²
+  # term_weights scale each constraint type; finger_weights multiply each finger's
+  # squared error DIRECTLY (w=2 -> that finger counts 2x; no normalization, fingers
+  # are independent). Raise a finger (or the pinch term) to prioritize it. The
+  # finger weights apply to the wrist + pinch terms; pinch has no thumb (it is the
+  # pinch origin, not a tip), so finger_weights.thumb only affects the wrist term.
+  term_weights:
+    wrist: 1    # palm -> fingertip   (absolute finger placement)
+    pinch: 3   # thumb tip -> fingertip (grasp/pinch; index..pinky)
+    spread: 1.0   # adjacent finger PIP lateral spread
+  finger_weights:
+    thumb: 2
+    index: 2.0
+    middle: 2.0
+    ring: 1.0
+    pinky: 1.0
+  # Anti-twitch / smoothing (optimization_control only):
+  # regularization pulls the IK toward the direct per-joint Rokoko estimate,
+  # damping nullspace jitter (fingers hopping between equally-good configs).
+  # 0 = off (pure fingertip IK); try 0.02-0.1. Higher = smoother but tracks the
+  # direct mapping more (slightly less fingertip accuracy).
+  regularization: 0.01
+  # Output low-pass cutoff (Hz) on the joint angles; lower = smoother but laggier.
+  filter_cutoff_hz: 4.0
+  # Per-frame warm-start: 'direct' resets to the direct Rokoko estimate every frame
+  # (independent solves); 'previous' keeps the previous frame's solution for temporal
+  # continuity (smoother, less twitch). Pair 'previous' with a small regularization
+  # (above) so the solution can't slowly drift.
+  warm_start: previous
+  # Per-frame RMSprop iterations. Each epoch runs the full FK and is the dominant
+  # per-frame cost, so this is the main publish-rate knob: warm_start='previous'
+  # keeps the solution close, so few epochs suffice. Lower -> faster, more regular
+  # /joint_commands (less choppy hand). Raise toward 5 if pose accuracy suffers.
+  num_epochs: 5
+neutral_offsets_deg:
+  left_wrist: 0
+  left_thumb_cmc: -80
+  left_thumb_abd: 100
+  left_thumb_mcp: 0
+  left_thumb_dip: 0
+  left_index_abd: 0
+  left_index_mcp: 0
+  left_index_pip: 0
+  left_middle_abd: 0
+  left_middle_mcp: 0
+  left_middle_pip: 0
+  left_ring_abd: 0
+  left_ring_mcp: 0
+  left_ring_pip: 0
+  left_pinky_abd: 0
+  left_pinky_mcp: 0
+  left_pinky_pip: 0
+rokoko_fingertip_offsets_m:
+  # Extend each Rokoko glove fingertip outward along its own finger (Tip - Distal)
+  # by this many meters before retargeting, to tune the pinch contact point
+  # (legacy/optimization_control backend). Positive = longer finger, negative =
+  # shorter, 0 = use the raw glove tip. e.g. index/thumb +0.005 to close a pinch gap.
+  thumb: -0.01
+  index: -0.01
+  middle: -0.0
+  ring: -0.0
+  pinky: -0.0
+joint_limits_deg:
+  left_wrist:
+  - -65
+  - 35
+  left_thumb_cmc:
+  - -45
+  - 33
+  left_thumb_abd:
+  - -18
+  - 55
+  left_thumb_mcp:
+  - -25
+  - 100
+  left_thumb_dip:
+  - -15
+  - 107
+  left_index_abd:
+  - -30
+  - 25
+  left_index_mcp:
+  - -25
+  - 100
+  left_index_pip:
+  - -15
+  - 107
+  left_middle_abd:
+  - -27
+  - 27
+  left_middle_mcp:
+  - -25
+  - 100
+  left_middle_pip:
+  - -15
+  - 107
+  left_ring_abd:
+  - -27
+  - 27
+  left_ring_mcp:
+  - -25
+  - 100
+  left_ring_pip:
+  - -15
+  - 107
+  left_pinky_abd:
+  - -30
+  - 30
+  left_pinky_mcp:
+  - -25
+  - 100
+  left_pinky_pip:
+  - -15
+  - 107
+lower_limits:
+- -1.1344640137963142
+- -0.7853981633974483
+- -0.3141592653589793
+- -0.4363323129985824
+- -0.2617993877991494
+- -0.5235987755982988
+- -0.4363323129985824
+- -0.2617993877991494
+- -0.47123889803846897
+- -0.4363323129985824
+- -0.2617993877991494
+- -0.47123889803846897
+- -0.4363323129985824
+- -0.2617993877991494
+- -0.5235987755982988
+- -0.4363323129985824
+- -0.2617993877991494
+upper_limits:
+- 0.6108652381980153
+- 0.5759586531581288
+- 0.9599310885968813
+- 1.7453292519943295
+- 1.8675022996339325
+- 0.4363323129985824
+- 1.7453292519943295
+- 1.8675022996339325
+- 0.47123889803846897
+- 1.7453292519943295
+- 1.8675022996339325
+- 0.47123889803846897
+- 1.7453292519943295
+- 1.8675022996339325
+- 0.5235987755982988
+- 1.7453292519943295
+- 1.8675022996339325
+nullspace_gain: 0.8
+jparse_position_gain: 1.0
+rest_poses:
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0
+- 0.0

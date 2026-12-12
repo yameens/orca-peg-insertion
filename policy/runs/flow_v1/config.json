@@ -1,0 +1,30 @@
+{
+  "data": "/home/julien/failure_correction_ws/data/processed/peg_insert_v1.zarr",
+  "method": "flow",
+  "name": "flow_v1",
+  "gpu": 0,
+  "steps": 60000,
+  "bs": 64,
+  "lr": 0.0001,
+  "To": 2,
+  "Ta": 16,
+  "aux_w": 0.2,
+  "n_val": 4,
+  "eval_every": 2000,
+  "seed": 0,
+  "val_episodes": [
+    "ep_002",
+    "ep_004",
+    "ep_039",
+    "ep_044"
+  ],
+  "prop_dim": 40,
+  "tac_dim": 366,
+  "act_dim": 23,
+  "act_layout": "arm_vel[6] (x/ARM_SCALE) + hand[17] (minmax->[-1,1])",
+  "img_crop": [
+    128,
+    232
+  ],
+  "hz": 10
+}

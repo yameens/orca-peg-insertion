@@ -1,0 +1,20 @@
+saved: '2026-12-11T15:06:48'
+note: /joint_commands space (rad), captured from the glove
+joint_commands_rad:
+  left_wrist: 0.0
+  left_thumb_cmc: -0.10033210896045003
+  left_thumb_abd: 0.2783904044662965
+  left_thumb_mcp: 0.6737223270118189
+  left_thumb_dip: 0.6070586335609256
+  left_index_abd: -0.3711707153806249
+  left_index_mcp: 0.8859145698086995
+  left_index_pip: 0.13112994256119992
+  left_middle_abd: -0.42287166199846415
+  left_middle_mcp: 1.2958213700571761
+  left_middle_pip: 0.3663970700607717
+  left_ring_abd: -0.47123889803846897
+  left_ring_mcp: 1.304719443700188
+  left_ring_pip: 0.3839791847109566
+  left_pinky_abd: -0.5235987755982988
+  left_pinky_mcp: 1.2404289252024823
+  left_pinky_pip: 0.41394357953902006
