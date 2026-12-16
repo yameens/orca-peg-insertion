@@ -7,6 +7,10 @@ Peg-in-hole **failure-correction test** on the xArm7 + left ORCA Hand Touch (+ Z
 Standalone workspace: it **imports** existing code (`orca_core`, xArm SDK, pyzed from `~/handcontrol-venv`)
 and **copies** the hand config/calibration. Nothing in `~/Handcontrol` is modified.
 
+## Current result
+
+**21 of 30 trials successful (70%).**
+
 ## Task
 - Insert a 100 g weight (25.08 mm body, 6.79 mm knob) into hole 1 of the green block
   (151.65 × 39.82 × 35.96 mm, 5 × 25.40 mm holes). **Clearance: 0.16 mm per side.**
